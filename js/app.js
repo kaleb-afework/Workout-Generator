@@ -80,4 +80,96 @@ function displayExercises(exercises, bodyType) {
     }
 
     if (exercises.length === 0) {
-        html +=
+        html += '<p class="text-muted">No exercises found. Try different filters.</p>';
+        resultsDiv.innerHTML = html;
+        return;
+    }
+
+    html += '<div class="row">';
+
+    exercises.forEach(function(exercise) {
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <img src="${escapeHtml(exercise.gifUrl)}" class="card-img-top" alt="Animation showing ${escapeHtml(exercise.name)}" loading="lazy">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-capitalize">${escapeHtml(exercise.name)}</h6>
+                        <p class="small text-muted mb-0">
+                            <strong>Target:</strong> ${escapeHtml(exercise.target)}<br>
+                            <strong>Equipment:</strong> ${escapeHtml(exercise.equipment)}
+                        </p>
+                    </div>
+                </div>
+            </div>`;
+    });
+
+    html += '</div>';
+    resultsDiv.innerHTML = html;
+}
+
+// ---------- Only show muscles that have workouts for the picked equipment ----------
+const equipmentMuscleCache = {};
+
+async function updateMuscleOptions() {
+    const equipment = document.getElementById('equipment').value;
+    const muscleSelect = document.getElementById('muscleGroup');
+
+    // No equipment picked: every muscle is allowed
+    if (equipment === '') {
+        Array.from(muscleSelect.options).forEach(function(option) {
+            option.disabled = false;
+        });
+        return;
+    }
+
+    try {
+        // Ask the API once for this equipment, then remember the answer
+        if (!equipmentMuscleCache[equipment]) {
+            const exercises = await fetchFromApi(`/exercises/equipment/${encodeURIComponent(EQUIPMENT_MAP[equipment])}`);
+            equipmentMuscleCache[equipment] = new Set(exercises.map(function(exercise) {
+                return exercise.bodyPart;
+            }));
+        }
+
+        // If the user changed equipment while we were waiting, stop here
+        if (document.getElementById('equipment').value !== equipment) {
+            return;
+        }
+
+        const available = equipmentMuscleCache[equipment];
+
+        Array.from(muscleSelect.options).forEach(function(option) {
+            if (option.value === '') {
+                return;
+            }
+            option.disabled = !available.has(MUSCLE_MAP[option.value]);
+        });
+
+        // If the picked muscle is now greyed out, clear it
+        if (muscleSelect.selectedIndex > 0 && muscleSelect.options[muscleSelect.selectedIndex].disabled) {
+            muscleSelect.value = '';
+        }
+    } catch (error) {
+        console.error('Could not check muscles for this equipment:', error);
+        Array.from(muscleSelect.options).forEach(function(option) {
+            option.disabled = false;
+        });
+    }
+}
+
+// ---------- Start up ----------
+document.addEventListener('DOMContentLoaded', function() {
+    setupContactForm();
+
+    const searchBtn = document.getElementById('searchBtn');
+    if (searchBtn) {
+        searchBtn.addEventListener('click', runSearch);
+    }
+
+    const equipmentSelect = document.getElementById('equipment');
+    if (equipmentSelect) {
+        equipmentSelect.addEventListener('change', updateMuscleOptions);
+    }
+
+       updateMuscleOptions();
+});
