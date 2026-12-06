@@ -15,7 +15,13 @@ A web application to discover and build personalized workouts based on body type
 -  Team information and project documentation
 -  Live API integration with ExerciseDB
 
+## API
 
+This project uses the **ExerciseDB API** from RapidAPI.
+- Docs: https://rapidapi.com/justin-WFnsXH_t6/api/exercisedb
+- Base URL: `https://exercisedb.p.rapidapi.com`
+- Endpoints used: `/exercises/bodyPart/{name}` and `/exercises/equipment/{name}`
+  
 ## Project Team
 
 | Name | Role | Responsibilities |
