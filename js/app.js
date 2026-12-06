@@ -127,4 +127,49 @@ async function updateMuscleOptions() {
         if (!equipmentMuscleCache[equipment]) {
             const exercises = await fetchFromApi(`/exercises/equipment/${encodeURIComponent(EQUIPMENT_MAP[equipment])}`);
             equipmentMuscleCache[equipment] = new Set(exercises.map(function(exercise) {
-                return
+                return exercise.bodyPart;
+            }));
+        }
+
+        // If the user changed equipment while we were waiting, stop here
+        if (document.getElementById('equipment').value !== equipment) {
+            return;
+        }
+
+        const available = equipmentMuscleCache[equipment];
+
+        Array.from(muscleSelect.options).forEach(function(option) {
+            if (option.value === '') {
+                return;
+            }
+            option.disabled = !available.has(MUSCLE_MAP[option.value]);
+        });
+
+        // If the picked muscle is now greyed out, clear it
+        if (muscleSelect.selectedIndex > 0 && muscleSelect.options[muscleSelect.selectedIndex].disabled) {
+            muscleSelect.value = '';
+        }
+    } catch (error) {
+        console.error('Could not check muscles for this equipment:', error);
+        Array.from(muscleSelect.options).forEach(function(option) {
+            option.disabled = false;
+        });
+    }
+}
+
+// ---------- Start up ----------
+document.addEventListener('DOMContentLoaded', function() {
+    setupContactForm();
+
+    const searchBtn = document.getElementById('searchBtn');
+    if (searchBtn) {
+        searchBtn.addEventListener('click', runSearch);
+    }
+
+    const equipmentSelect = document.getElementById('equipment');
+    if (equipmentSelect) {
+        equipmentSelect.addEventListener('change', updateMuscleOptions);
+    }
+
+       updateMuscleOptions();
+});
