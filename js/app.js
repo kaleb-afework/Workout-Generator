@@ -107,12 +107,24 @@ function displayExercises(exercises, bodyType) {
     resultsDiv.innerHTML = html;
 }
 
-// ---------- Start up ----------
-document.addEventListener('DOMContentLoaded', function() {
-    setupContactForm();
+// ---------- Only show muscles that have workouts for the picked equipment ----------
+const equipmentMuscleCache = {};
 
-    const searchBtn = document.getElementById('searchBtn');
-    if (searchBtn) {
-        searchBtn.addEventListener('click', runSearch);
+async function updateMuscleOptions() {
+    const equipment = document.getElementById('equipment').value;
+    const muscleSelect = document.getElementById('muscleGroup');
+
+    // No equipment picked: every muscle is allowed
+    if (equipment === '') {
+        Array.from(muscleSelect.options).forEach(function(option) {
+            option.disabled = false;
+        });
+        return;
     }
-});
+
+    try {
+        // Ask the API once for this equipment, then remember the answer
+        if (!equipmentMuscleCache[equipment]) {
+            const exercises = await fetchFromApi(`/exercises/equipment/${encodeURIComponent(EQUIPMENT_MAP[equipment])}`);
+            equipmentMuscleCache[equipment] = new Set(exercises.map(function(exercise) {
+                return
