@@ -22,6 +22,21 @@ const EQUIPMENT_MAP = {
 
 // Small helper: call the API and return the JSON.
 // Throws an error if the API says something went wrong.
+async function fetchFromApi(path) {
+    const response = await fetch(`${API_CONFIG.BASE_URL}${path}`, {
+        method: 'GET',
+        headers: API_CONFIG.HEADERS
+    });
+
+    if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+// Search by muscle and/or equipment.
+// The app requires at least one of them before this runs.
 async function searchExercises(equipment, muscle) {
     let exercises;
 
