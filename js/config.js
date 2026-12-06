@@ -1,10 +1,10 @@
 // ExerciseDB API Configuration
 const API_CONFIG = {
     BASE_URL: 'https://exercisedb.p.rapidapi.com',
-    API_KEY: 'YOUR_RAPIDAPI_KEY_HERE', // Replace with your actual RapidAPI key
+    API_KEY: '9c4b7e3fc6mshfcc6702190e4dc7p1a59bajsnf217f3ec16ff',
     API_HOST: 'exercisedb.p.rapidapi.com',
     HEADERS: {
-        'X-RapidAPI-Key': 'YOUR_RAPIDAPI_KEY_HERE',
+        'X-RapidAPI-Key': '9c4b7e3fc6mshfcc6702190e4dc7p1a59bajsnf217f3ec16ff',
         'X-RapidAPI-Host': 'exercisedb.p.rapidapi.com'
     }
 };
